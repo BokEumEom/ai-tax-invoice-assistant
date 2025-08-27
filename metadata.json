@@ -1,0 +1,5 @@
+{
+  "name": "AI Tax Invoice Assistant",
+  "description": "An automated system that uses OCR to extract data from uploaded tax invoices, determines tax filing obligations, and manages notifications and schedules.",
+  "requestFramePermissions": []
+}

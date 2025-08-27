@@ -1,0 +1,35 @@
+
+export interface Invoice {
+  id: string;
+  fileName: string;
+  fileData: string;
+  fileType: string;
+  supplyDate: string;
+  supplyAmount: number;
+  taxAmount: number;
+  totalAmount: number;
+  companyName: string;
+  isVerified: boolean;
+}
+
+export interface TaxEvent {
+  id: string;
+  title: string;
+  date: Date;
+  type: 'filing' | 'settlement';
+}
+
+export enum NotificationChannel {
+    Slack = 'Slack',
+    Teams = 'Teams',
+    Email = 'Email',
+    App = 'App'
+}
+
+export type NotificationSettings = {
+  [key in NotificationChannel]: {
+    enabled: boolean;
+    timing: string;
+    webhookUrl?: string; // For Teams
+  };
+};
