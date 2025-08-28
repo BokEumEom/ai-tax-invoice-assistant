@@ -1,5 +1,6 @@
 import React from 'react';
 import { Invoice } from '../types';
+import { formatTaxTypeLabel, getTaxTypeBadgeClasses, calculateDueDateByTaxType, formatDate } from '../utils/taxUtils';
 import Modal from './Modal';
 import Icon from './Icon';
 import Button from './Button';
@@ -37,6 +38,21 @@ const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ invoice, onCl
           <DetailItem label="공급가액" value={invoice.supplyAmount} />
           <DetailItem label="세액" value={invoice.taxAmount} />
           <DetailItem label="총액" value={invoice.totalAmount} />
+          <DetailItem 
+            label="납부기한" 
+            value={((): string => {
+              const d = calculateDueDateByTaxType(invoice.supplyDate, (invoice as any).taxType);
+              return d ? formatDate(d) : '-';
+            })()} 
+          />
+          <div>
+            <p className="text-sm font-medium text-slate-500">세금유형</p>
+            <p className="mt-1">
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTaxTypeBadgeClasses((invoice as any).taxType)}`}>
+                {formatTaxTypeLabel((invoice as any).taxType)}
+              </span>
+            </p>
+          </div>
           <DetailItem label="파일명" value={invoice.fileName} />
           <div>
             <p className="text-sm font-medium text-slate-500">상태</p>

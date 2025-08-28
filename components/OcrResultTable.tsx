@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Invoice } from '../types';
+import { Invoice, TaxType } from '../types';
 import Button from './Button';
 import Icon from './Icon';
 
@@ -22,7 +22,7 @@ const OcrResultTable: React.FC<OcrResultTableProps> = ({ invoice, onSave, onCanc
     return num.toLocaleString('ko-KR');
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     
     setEditedInvoice(prev => {
@@ -30,6 +30,8 @@ const OcrResultTable: React.FC<OcrResultTableProps> = ({ invoice, onSave, onCanc
       
       if (name === 'companyName' || name === 'supplyDate') {
         (updated as any)[name] = value;
+      } else if (name === 'taxType') {
+        (updated as any).taxType = value as TaxType;
       } else {
         const numericValue = Number(value.replace(/,/g, ''));
         if (!isNaN(numericValue)) {
@@ -55,6 +57,7 @@ const OcrResultTable: React.FC<OcrResultTableProps> = ({ invoice, onSave, onCanc
       supplyAmount: editedInvoice.supplyAmount || 0,
       taxAmount: editedInvoice.taxAmount || 0,
       totalAmount: editedInvoice.totalAmount || 0,
+      taxType: (editedInvoice as any).taxType || TaxType.VAT,
     });
   };
 
@@ -100,12 +103,13 @@ const OcrResultTable: React.FC<OcrResultTableProps> = ({ invoice, onSave, onCanc
                 <div className="col-span-4 text-slate-800 p-2">AI 세금계산서 비서</div>
               </div>
             </div>
-             {/* Amounts Header */}
+            {/* Amounts Header */}
             <div className="grid grid-cols-12 text-center bg-slate-100 font-semibold text-slate-700 border-t border-slate-300 text-sm">
                 <div className="col-span-3 p-2 border-r border-b border-slate-300">작성일자</div>
                 <div className="col-span-3 p-2 border-r border-b border-slate-300">공급가액</div>
-                <div className="col-span-3 p-2 border-r border-b border-slate-300">세액</div>
-                <div className="col-span-3 p-2 border-b border-slate-300">합계금액</div>
+                <div className="col-span-2 p-2 border-r border-b border-slate-300">세액</div>
+                <div className="col-span-2 p-2 border-r border-b border-slate-300">세금유형</div>
+                <div className="col-span-2 p-2 border-b border-slate-300">합계금액</div>
             </div>
             {/* Amounts Values */}
             <div className="grid grid-cols-12 text-sm">
@@ -116,11 +120,23 @@ const OcrResultTable: React.FC<OcrResultTableProps> = ({ invoice, onSave, onCanc
                     <span className="text-slate-500 mr-2 ml-2">₩</span>
                     <EditableField type="text" name="supplyAmount" value={formatNumber(editedInvoice.supplyAmount || 0)} onChange={handleChange} className="text-right flex-1" />
                 </div>
-                <div className="col-span-3 border-r border-slate-300 flex items-center">
+                <div className="col-span-2 border-r border-slate-300 flex items-center">
                     <span className="text-slate-500 mr-2 ml-2">₩</span>
                     <EditableField type="text" name="taxAmount" value={formatNumber(editedInvoice.taxAmount || 0)} onChange={handleChange} className="text-right flex-1" />
                 </div>
-                <div className="col-span-3 flex items-center font-bold">
+                <div className="col-span-2 border-r border-slate-300 flex items-center p-2">
+                  <select
+                    name="taxType"
+                    value={(editedInvoice as any).taxType || TaxType.VAT}
+                    onChange={handleChange}
+                    className="w-full bg-white border border-slate-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value={TaxType.VAT}>부가세</option>
+                    <option value={TaxType.Withholding}>원천세</option>
+                    <option value={TaxType.Exempt}>면세</option>
+                  </select>
+                </div>
+                <div className="col-span-2 flex items-center font-bold">
                     <span className="text-slate-500 mr-2 ml-2">₩</span>
                     <EditableField type="text" name="totalAmount" value={formatNumber(editedInvoice.totalAmount || 0)} onChange={handleChange} className="text-right flex-1 font-bold" />
                 </div>

@@ -1,4 +1,13 @@
 
+export enum TaxType {
+  VAT = 'VAT',
+  Withholding = 'WITHHOLDING',
+  Exempt = 'EXEMPT',
+  Acquisition = 'ACQUISITION',
+  Property = 'PROPERTY',
+  Other = 'OTHER',
+}
+
 export interface Invoice {
   id: string;
   fileName: string;
@@ -10,6 +19,7 @@ export interface Invoice {
   totalAmount: number;
   companyName: string;
   isVerified: boolean;
+  taxType?: TaxType;
 }
 
 export interface TaxEvent {

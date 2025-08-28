@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Invoice } from '../types';
+import { Invoice, TaxType } from '../types';
 import { extractInvoiceData } from '../services/geminiService';
 import { createTaxEventFromInvoice } from '../utils/taxUtils';
 import { validateInvoice } from '../utils/validation';
@@ -90,6 +90,7 @@ export const useInvoiceManagement = () => {
         ...editingInvoice,
         ...invoiceDataFromTable,
         isVerified: true,
+        taxType: invoiceDataFromTable.taxType || editingInvoice.taxType || TaxType.VAT,
       };
       updateInvoice(updatedInvoice);
       setToast({ message: SUCCESS_MESSAGES.INVOICE.UPDATED, type: 'success' });
@@ -105,6 +106,7 @@ export const useInvoiceManagement = () => {
         fileData: currentInvoice?.fileData || '',
         fileType: currentInvoice?.fileType || '',
         isVerified: true,
+        taxType: invoiceDataFromTable.taxType || (currentInvoice as any)?.taxType || TaxType.VAT,
       };
       addInvoice(newInvoice);
     

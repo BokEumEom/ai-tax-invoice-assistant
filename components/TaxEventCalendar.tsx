@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { TaxEvent } from '../types';
-import { formatDate } from '../utils/taxUtils';
+import { formatDate, formatEventTypeLabel } from '../utils/taxUtils';
 
 interface TaxEventCalendarProps {
   events: TaxEvent[];
@@ -74,7 +74,7 @@ const TaxEventCalendar: React.FC<TaxEventCalendarProps> = ({
                             ? 'text-gray-600' 
                             : 'text-yellow-700'
                       }`}>
-                        {event.type}
+                        {formatEventTypeLabel(event.type)}
                       </span>
                       {isToday && (
                         <span className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">

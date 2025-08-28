@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Invoice } from '../types';
+import { formatTaxTypeLabel, getTaxTypeBadgeClasses, formatDate, calculateDueDateByTaxType } from '../utils/taxUtils';
 import Card from './Card';
 import Icon from './Icon';
 
@@ -22,6 +23,8 @@ const InvoicesPage: React.FC<InvoicesPageProps> = ({ invoices, onViewDetails, on
               <tr>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">거래처명</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">공급일</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">납부기한</th>
+                <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">세금유형</th>
                 <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">총액</th>
                 <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">상태</th>
                 <th scope="col" className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">작업</th>
@@ -31,7 +34,18 @@ const InvoicesPage: React.FC<InvoicesPageProps> = ({ invoices, onViewDetails, on
               {invoices.length > 0 ? invoices.map((invoice) => (
                 <tr key={invoice.id} onClick={() => onViewDetails(invoice)} className="group even:bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 group-hover:text-blue-600">{invoice.companyName}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{invoice.supplyDate}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{formatDate(invoice.supplyDate)}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{
+                    (() => {
+                      const d = calculateDueDateByTaxType(invoice.supplyDate, (invoice as any).taxType);
+                      return d ? formatDate(d) : '-';
+                    })()
+                  }</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTaxTypeBadgeClasses(invoice.taxType)}`}>
+                      {formatTaxTypeLabel(invoice.taxType)}
+                    </span>
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right font-semibold">{invoice.totalAmount.toLocaleString('ko-KR')} 원</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                     {invoice.isVerified ? (

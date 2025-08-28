@@ -2,7 +2,7 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { Invoice } from '../types';
 import VirtualizedList from './VirtualizedList';
 import OptimizedSearch from './OptimizedSearch';
-import { formatCurrency, formatDate } from '../utils/taxUtils';
+import { formatCurrency, formatDate, formatTaxTypeLabel, getTaxTypeBadgeClasses, calculateDueDateByTaxType } from '../utils/taxUtils';
 import Icon from './Icon';
 import Button from './Button';
 
@@ -106,6 +106,12 @@ const OptimizedInvoiceTable: React.FC<OptimizedInvoiceTableProps> = ({
         </button>
       </div>
       <div className="col-span-2">
+        <span>납부기한</span>
+      </div>
+      <div className="col-span-2">
+        <span>세금유형</span>
+      </div>
+      <div className="col-span-2">
         <button
           onClick={() => handleSort('supplyAmount')}
           className="flex items-center space-x-1 hover:text-gray-900"
@@ -164,6 +170,21 @@ const OptimizedInvoiceTable: React.FC<OptimizedInvoiceTableProps> = ({
       
       <div className="col-span-2">
         <div className="text-gray-900">{formatDate(invoice.supplyDate)}</div>
+      </div>
+      
+      <div className="col-span-2">
+        <div className="text-gray-900">
+          {(() => {
+            const d = calculateDueDateByTaxType(invoice.supplyDate, (invoice as any).taxType);
+            return d ? formatDate(d) : '-';
+          })()}
+        </div>
+      </div>
+
+      <div className="col-span-2">
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTaxTypeBadgeClasses(invoice.taxType)}`}>
+          {formatTaxTypeLabel(invoice.taxType)}
+        </span>
       </div>
       
       <div className="col-span-2">
