@@ -17,6 +17,8 @@ export interface TaxEvent {
   title: string;
   date: Date;
   type: 'filing' | 'settlement';
+  description: string;
+  amount?: number;
 }
 
 export enum NotificationChannel {
